@@ -216,6 +216,48 @@ header a.back{color:var(--gold);text-decoration:none;font-size:14px}
 .hero .h-sub{font-size:12.5px;color:rgba(255,255,255,.94);letter-spacing:.3px}
 .hero .h-cta{margin-top:12px;display:inline-block;background:#fff;color:#5a3a10;padding:8px 22px;border-radius:18px;font-size:13px;font-weight:800;box-shadow:0 3px 10px rgba(0,0,0,.3)}
 
+/* 2026-12-03 首页公告栏（深浅模式自适应：全部跟随主题变量） */
+.notice-bar{margin:10px 16px 4px;background:var(--c1,#2a2218);
+  border:1px solid var(--c2,#3a2e1e);border-left:3px solid var(--gold,#d4af37);
+  border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.10)}
+.notice-bar .nb-head{display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer}
+.notice-bar .nb-ic{font-size:16px;flex:0 0 auto;line-height:1;animation:nbPulse 2.4s ease-in-out infinite}
+@keyframes nbPulse{0%,100%{opacity:.72;transform:scale(1)}50%{opacity:1;transform:scale(1.14)}}
+.notice-bar .nb-main{flex:1;min-width:0}
+.notice-bar .nb-tag{display:inline-block;font-size:10px;font-weight:800;line-height:1.5;
+  color:var(--bg,#1a1612);background:var(--gold,#d4af37);
+  border-radius:6px;padding:1px 7px;margin-right:6px;vertical-align:1px}
+.notice-bar .nb-title{font-size:13.5px;font-weight:800;color:var(--gold-text,var(--gold,#d4af37));
+  display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;vertical-align:middle}
+.notice-bar .nb-text{font-size:12px;color:var(--text,#e8dcc8);line-height:1.65;margin-top:3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:break-word}
+.notice-bar.open .nb-text{white-space:normal;overflow:visible;display:block}
+.notice-bar .nb-arrow{font-size:18px;color:var(--gold-text,var(--gold,#d4af37));opacity:.85;
+  transition:transform .25s;flex:0 0 auto;line-height:1}
+.notice-bar.open .nb-arrow{transform:rotate(90deg)}
+.notice-bar .nb-link{display:none;margin:2px 14px 0;padding:6px 12px;font-size:12px;font-weight:800;
+  color:var(--bg,#1a1612);background:var(--gold,#d4af37);border-radius:14px;
+  text-decoration:none;border:1px solid var(--gold,#d4af37)}
+.notice-bar.open.has-link .nb-link{display:inline-block}
+.notice-bar .nb-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px 10px}
+.notice-bar .nb-dots{display:flex;gap:5px;padding-top:2px}
+.notice-bar .nb-dot{width:5px;height:5px;border-radius:50%;background:var(--c2,#3a2e1e)}
+.notice-bar .nb-dot.on{background:var(--gold,#d4af37);box-shadow:0 0 5px var(--gold,#d4af37)}
+/* 浅色系统下加一道描边，避免白卡片与浅背景融在一起 */
+@media (prefers-color-scheme: light){
+  .notice-bar{border-color:var(--c2,#e5e0d5);box-shadow:0 2px 10px rgba(0,0,0,.06)}
+  /* 浅底上 10px 小字需更高对比：标签/按钮改白字，标题加深 */
+  .notice-bar .nb-tag,.notice-bar .nb-link{color:#fff}
+  .notice-bar .nb-title{color:#6f5310}
+  .notice-bar .nb-dot{background:#c9c2b2}
+  .notice-bar .nb-dot.on{background:#8a6410;box-shadow:0 0 5px rgba(138,100,16,.7)}
+}
+/* 白色主题（用户手动选）同样加深描边 */
+body[data-theme="white"] .notice-bar{border-color:#d9d3c4}
+body[data-theme="white"] .notice-bar .nb-tag,
+body[data-theme="white"] .notice-bar .nb-link{color:#fff}
+.advisor-sig{text-align:center;font-size:12px;color:var(--gold,#d4af37);letter-spacing:.5px;opacity:.92}
 .game-zone{margin:14px 16px 4px}
 .game-zone-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .game-zone-title .t{font-size:17px;font-weight:800;color:var(--gold);letter-spacing:1px;display:flex;align-items:center;gap:6px}
@@ -580,6 +622,26 @@ body[data-theme="white"]{color-scheme:light}
     <span class="h-cta" data-i18n="进入游戏大厅 →">进入游戏大厅 →</span>
   </div>
 
+  <!-- 2026-12-03 公告栏（管理后台可增删改） -->
+  <div id="noticeBar" class="notice-bar" style="display:none">
+    <div class="nb-head" id="nbHead" onclick="nbToggle()">
+      <span class="nb-ic">📢</span>
+      <div class="nb-main">
+        <div><span class="nb-tag">公告</span><span class="nb-title" id="nbTitle"></span></div>
+        <div class="nb-text" id="nbText"></div>
+      </div>
+      <span class="nb-arrow">›</span>
+    </div>
+    <a class="nb-link" id="nbLink" href="#" onclick="event.stopPropagation()"></a>
+    <div class="nb-foot">
+      <div class="nb-dots" id="nbDots"></div>
+      <div style="flex:1"></div>
+    </div>
+  </div>
+
+  
+
+
   <!-- 游戏专区（玩了吗 · 全部游戏） -->
   <div class="game-zone" id="gameZone">
     <div class="game-zone-title"><div class="t" data-i18n="🎮 精选玩法">🎮 精选玩法</div><div class="more" data-i18n="共 9 款">共 9 款</div></div>
@@ -655,6 +717,7 @@ body[data-theme="white"]{color-scheme:light}
     </div>
   </div>
 
+  <div class="advisor-sig" style="text-align:center;font-size:12px;color:var(--gold, #d4af37);letter-spacing:.5px;margin:18px 0 0px;opacity:.92">技术总顾问：香港无极道 昊峯老师</div>
   <div id="homeDisclaimer" style="padding:24px 20px 96px;text-align:center;font-size:11px;line-height:1.8;color:var(--sub)" data-i18n="本应用为休闲益智游戏合集，内容基于中国传统文化题材，仅供娱乐参考。所有游戏结果与易币均为虚拟娱乐，不涉及任何真实赌博或金钱兑换。">
     本应用为休闲益智游戏合集，内容基于中国传统文化题材，仅供娱乐参考。所有游戏结果与易币均为虚拟娱乐，不涉及任何真实赌博或金钱兑换。
   </div>
@@ -848,6 +911,7 @@ body[data-theme="white"]{color-scheme:light}
     </div>
   </div>
 
+  <div class="advisor-sig" style="text-align:center;font-size:12px;color:var(--gold, #d4af37);letter-spacing:.5px;margin:4px 0 10px;opacity:.92">技术总顾问：香港无极道 昊峯老师</div>
   <div style="padding:18px 16px 90px;text-align:center;font-size:11px;line-height:1.9;color:var(--sub)">
     本应用内容基于中国传统易学文化，仅供文化研究与娱乐参考，不构成任何人生决策、投资、医疗、法律建议。<br>
     命运掌握在自己手中，请理性看待。<br>
@@ -868,6 +932,7 @@ body[data-theme="white"]{color-scheme:light}
   <div class="tianji-head">
     <div class="t">☯️ <span data-i18n="tianji_title">天机工具</span></div>
     <div class="s" data-i18n="tianji_sub">天机工具 · 一页直达 · 方便使用</div>
+  <div class="advisor-sig" style="text-align:center;font-size:12px;color:var(--gold, #d4af37);letter-spacing:.5px;margin:0px 0 12px;opacity:.92">技术总顾问：香港无极道 昊峯老师</div>
   </div>
   <div class="tianji-grid" id="tianjiGrid">
     <div class="tj hot" data-tool="bazi" onclick="location.href='https://tianji.matetechhk.com/bazi'"><div class="ic"><img src="tool-icons/bazi-160.png" alt="bazi" width="74" height="74" loading="lazy" fetchpriority="low" decoding="async"></div><div class="nm" data-i18n="t_bazi">八字命盘</div><div class="ds" data-i18n="t_bazi_d">生辰八字 · 精准排盘</div></div>
@@ -1119,6 +1184,58 @@ function goRecharge(){
     location.href = target;
   }
 }
+/* ===== 2026-12-03 首页公告栏 ===== */
+(function(){
+  var NB = { items:[], idx:0, timer:null, open:false, loaded:false };
+  function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function paint(){
+    var bar=document.getElementById('noticeBar');
+    if(!bar) return;
+    if(!NB.items.length){ bar.style.display='none'; return; }
+    bar.style.display='';
+    var it=NB.items[NB.idx]||NB.items[0];
+    var t=document.getElementById('nbTitle'), c=document.getElementById('nbText');
+    var link=document.getElementById('nbLink');
+    if(t) t.textContent=it.title||'';
+    if(c) c.textContent=it.content||'';
+    if(link){
+      if(it.link_url){
+        bar.classList.add('has-link');
+        link.href=it.link_url;
+        link.textContent=(it.link_text||'查看详情')+' →';
+      }else{
+        bar.classList.remove('has-link'); link.removeAttribute('href'); link.textContent='';
+      }
+    }
+    bar.classList.toggle('open', NB.open);
+    // 圆点
+    var dots=document.getElementById('nbDots');
+    if(dots){
+      dots.innerHTML = NB.items.length>1
+        ? NB.items.map(function(_,i){ return '<span class="nb-dot'+(i===NB.idx?' on':'')+'"></span>'; }).join('')
+        : '';
+    }
+  }
+  window.nbToggle=function(){
+    NB.open=!NB.open; paint();
+    if(NB.open && NB.items[NB.idx] && NB.items[NB.idx].link_url){ /* 展开时不停留 */ }
+  };
+  function next(){
+    if(NB.items.length<2) return;
+    if(NB.open) return;          // 展开阅读时不轮播
+    NB.idx=(NB.idx+1)%NB.items.length; paint();
+  }
+  function load(){
+    if(NB.loaded) return; NB.loaded=true;
+    fetch('/api/notices').then(function(r){return r.json();}).then(function(d){
+      if(!d||!d.ok||!d.items||!d.items.length) return;
+      NB.items=d.items; NB.idx=0; paint();
+      if(NB.items.length>1 && !NB.timer) NB.timer=setInterval(next, 6000);
+    }).catch(function(){});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', load);
+  else load();
+})();
 </script>
 </body>
 </html>
