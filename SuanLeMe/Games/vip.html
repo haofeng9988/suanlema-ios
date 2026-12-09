@@ -474,7 +474,13 @@ document.addEventListener('DOMContentLoaded', function(){
   if (!hasBridge){
     showMsg('此頁面需在 App 內使用。', 'err');
   } else {
-    loadProducts();
+    /* 先取限购信息（失败不影响主流程），再渲染商品 */
+    var _started = false;
+    var _boot = function(){ if (_started) return; _started = true; loadProducts(); };
+    try {
+      loadLimits().then(_boot)['catch'](_boot);
+      setTimeout(function(){ _boot(); }, 3000);   /* 兜底：限购接口超时也不卡住页面 */
+    } catch(e){ _boot(); }
     loadVipExpire();
   }
 });
