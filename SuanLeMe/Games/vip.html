@@ -151,8 +151,9 @@ var PID = {
   month: 'com.suanleme.yixue.vip.month',
   year:  'com.suanleme.yixue.vip.year'
 };
-/* 易币只做两档（老板定：19.9→10000，29.9→20000） */
+/* 易币档位：10000/20000 常规；1000 为限购档（每个 ID 仅限一次，$1） */
 var YIBI = [
+  {id:'com.suanleme.yixue.yibi.1000',  n:1000,  limit:1, fallback:'US$1.00'},
   {id:'com.suanleme.yixue.yibi.10000', n:10000},
   {id:'com.suanleme.yixue.yibi.20000', n:20000}
 ];
@@ -212,6 +213,37 @@ function fmtPrice(p){
   if (p.price != null && p.currencyCode) return p.price + ' ' + p.currencyCode;
   return '';
 }
+var LIMIT = {};
+function loadLimits(){
+  return fetch(API + '/api/iap/catalog', {headers:{'X-Token': tok()}, credentials:'include'})
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      ((d && d.items && d.items.yibi) || []).forEach(function(x){
+        LIMIT[x.product_id] = {limit: Number(x.limit_buy || 0), bought: Number(x.bought || 0)};
+      });
+    }).catch(function(){});
+}
+
+/* 渲染后按限购信息打标签 / 禁用按钮 */
+function applyLimits(){
+  var rows = document.querySelectorAll('#yibiList .tier');
+  Array.prototype.forEach.call(rows, function(row){
+    var btn = row.querySelector('button');
+    if (!btn) return;
+    var pid = btn.getAttribute('data-pid');
+    var item = null;
+    YIBI.forEach(function(x){ if (x.id === pid) item = x; });
+    if (!item || !item.limit) return;
+    var lm = LIMIT[pid] || {limit: item.limit, bought: 0};
+    var used = lm.limit > 0 && lm.bought >= lm.limit;
+    var tag = document.createElement('div');
+    tag.style.cssText = 'font-size:12px;margin-top:4px;color:' + (used ? '#d9534f' : '#c9a227');
+    tag.textContent = used ? '已購買 · 不可重複購買' : '每個ID僅限一次';
+    row.appendChild(tag);
+    if (used){ btn.disabled = true; btn.textContent = '已購買'; }
+  });
+}
+
 function loadProducts(){
   var ids = [PID.month, PID.year]
     .concat(TOOLPACK.map(function(x){ return x.id; }))
@@ -249,15 +281,26 @@ function loadProducts(){
     box.innerHTML = '';
     YIBI.forEach(function(item){
       var p = map[item.id];
-      if (!p) return;
+      if (!p && !item.limit) return;          /* 限购档即便商品未上架也展示，避免客户看不到 */
       var row = document.createElement('div');
       row.className = 'tier';
+      var priceTxt = p ? fmtPrice(p) : (item.fallback || '暫不可購');
       row.innerHTML = '<div class="name">易幣 ' + item.n + '</div>' +
-        '<div class="price">' + esc(fmtPrice(p)) + '</div>' +
+        '<div class="price">' + esc(priceTxt) + '</div>' +
         '<button class="btn" data-pid="' + item.id + '">購買</button>';
-      row.querySelector('button').onclick = function(){ purchase(item.id, this); };
+      var btn = row.querySelector('button');
+      if (!p){
+        btn.disabled = true;
+        btn.textContent = '暫不可購';
+        var na = document.createElement('div');
+        na.style.cssText = 'font-size:12px;margin-top:4px;color:#9a8a6a';
+        na.textContent = '（此檔上架中，敬請期待）';
+        row.appendChild(na);
+      }
+      btn.onclick = function(){ purchase(item.id, this); };
       box.appendChild(row);
     });
+    applyLimits();
   });
 }
 
@@ -344,6 +387,17 @@ function purchase(productId, btn){
     showMsg('請先登入帳號再購買。', 'err');
     setTimeout(function(){ openRemote('/login'); }, 900);
     return;
+  }
+  /* 限购档：已买过直接拦；未买过先弹确认，避免客户不知情重复下单 */
+  var _item = null;
+  YIBI.forEach(function(x){ if (x.id === productId) _item = x; });
+  if (_item && _item.limit){
+    var _lm = LIMIT[productId] || {limit: _item.limit, bought: 0};
+    if (_lm.limit > 0 && _lm.bought >= _lm.limit){
+      showMsg('「易幣 ' + _item.n + '」每個ID僅限購買一次，您已購買過。如需更多易幣，請選擇其他面額。', 'err');
+      return;
+    }
+    if (!confirm('「易幣 ' + _item.n + '」每個ID僅限購買一次，請確認。\n\n確定要購買嗎？')) return;
   }
   var old = btn ? btn.innerHTML : '';
   if (btn){ btn.disabled = true; btn.innerHTML = '<span class="spin"></span>處理中'; }
