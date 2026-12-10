@@ -153,7 +153,7 @@ var PID = {
 };
 /* 易币档位：10000/20000 常规；1000 为限购档（每个 ID 仅限一次，价格由 Apple 后台设定） */
 var YIBI = [
-  {id:'com.suanleme.yixue.yibi.1000',  n:1000,  limit:1},
+  {id:'hk.matetech.tianji.coin.1000',  n:1000,  limit:1},
   {id:'com.suanleme.yixue.yibi.10000', n:10000},
   {id:'com.suanleme.yixue.yibi.20000', n:20000}
 ];
@@ -220,6 +220,10 @@ function loadLimits(){
     .then(function(d){
       ((d && d.items && d.items.yibi) || []).forEach(function(x){
         LIMIT[x.product_id] = {limit: Number(x.limit_buy || 0), bought: Number(x.bought || 0)};
+        /* 以服务端商品 ID 为准：苹果后台改 ID 时无需再发版本 */
+        YIBI.forEach(function(it){
+          if (Number(it.n) === Number(x.amount) && x.product_id) it.id = x.product_id;
+        });
       });
     }).catch(function(){});
 }
