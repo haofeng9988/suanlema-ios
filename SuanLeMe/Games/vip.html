@@ -151,9 +151,9 @@ var PID = {
   month: 'com.suanleme.yixue.vip.month',
   year:  'com.suanleme.yixue.vip.year'
 };
-/* 易币档位：10000/20000 常规；1000 为限购档（每个 ID 仅限一次，$1） */
+/* 易币档位：10000/20000 常规；1000 为限购档（每个 ID 仅限一次，价格由 Apple 后台设定） */
 var YIBI = [
-  {id:'com.suanleme.yixue.yibi.1000',  n:1000,  limit:1, fallback:'US$1.00'},
+  {id:'com.suanleme.yixue.yibi.1000',  n:1000,  limit:1},
   {id:'com.suanleme.yixue.yibi.10000', n:10000},
   {id:'com.suanleme.yixue.yibi.20000', n:20000}
 ];
@@ -281,22 +281,14 @@ function loadProducts(){
     box.innerHTML = '';
     YIBI.forEach(function(item){
       var p = map[item.id];
-      if (!p && !item.limit) return;          /* 限购档即便商品未上架也展示，避免客户看不到 */
+      if (!p) return;                         /* 商品未上架就不显示：无假价、无死按钮 */
       var row = document.createElement('div');
       row.className = 'tier';
-      var priceTxt = p ? fmtPrice(p) : (item.fallback || '暫不可購');
+      var priceTxt = fmtPrice(p);
       row.innerHTML = '<div class="name">易幣 ' + item.n + '</div>' +
         '<div class="price">' + esc(priceTxt) + '</div>' +
         '<button class="btn" data-pid="' + item.id + '">購買</button>';
       var btn = row.querySelector('button');
-      if (!p){
-        btn.disabled = true;
-        btn.textContent = '暫不可購';
-        var na = document.createElement('div');
-        na.style.cssText = 'font-size:12px;margin-top:4px;color:#9a8a6a';
-        na.textContent = '（此檔上架中，敬請期待）';
-        row.appendChild(na);
-      }
       btn.onclick = function(){ purchase(item.id, this); };
       box.appendChild(row);
     });
