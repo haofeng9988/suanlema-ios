@@ -100,6 +100,8 @@ header a.back{color:var(--gold);text-decoration:none;font-size:14px}
   padding:4px 6px 4px 8px;border-radius:0 13px 0 10px;
   background:linear-gradient(135deg,#e8b84b,#b8860b);color:#3a2408;
   box-shadow:-1px 1px 3px rgba(0,0,0,.25)}
+.tianji-grid .tj.soon{border-color:#e04b3a;position:relative;overflow:hidden;box-shadow:0 0 0 1px rgba(224,75,58,.35),0 2px 10px rgba(224,75,58,.18)}
+.tianji-grid .tj.soon .soon-tag{display:block;text-align:center;font-size:11px;font-weight:800;letter-spacing:.5px;line-height:1;color:#ff4d3d;margin:1px 0 1px;text-shadow:0 1px 2px rgba(0,0,0,.45)}
 /* ===== 我的中心 ===== */
 .me-page{display:none;padding:0 0 40px}.me-head{background:linear-gradient(160deg, var(--c2),var(--c1));padding:20px 16px;border-bottom:2px solid var(--gold)}
 .me-head .top{display:flex;align-items:center;gap:14px}
@@ -949,6 +951,7 @@ body[data-theme="white"]{color-scheme:light}
     <div class="tj" data-tool="ziwei" onclick="location.href='https://tianji.matetechhk.com/ziwei'"><div class="ic"><img src="tool-icons/ziwei-160.png" alt="ziwei" width="74" height="74" loading="lazy" fetchpriority="low" decoding="async"></div><div class="nm" data-i18n="t_ziwei">紫微斗数</div><div class="ds" data-i18n="t_ziwei_d">十二宫 · 流年大限 · 量化评分</div></div>
     <div class="tj hot" data-tool="kline" onclick="location.href='https://tianji.matetechhk.com/kline'"><div class="ic"><img src="tool-icons/kline-160.png" alt="kline" width="74" height="74" loading="lazy" fetchpriority="low" decoding="async"></div><div class="nm" data-i18n="t_kline">人生K线图</div><div class="ds" data-i18n="t_kline_d">百年流年 · 运势走势K线</div></div>
     <div class="tj" data-tool="gongde" onclick="location.href='https://tianji.matetechhk.com/gongde?v=20261111nav'"><div class="ic"><img src="tool-icons/gongde-160.png" alt="gongde" width="74" height="74" loading="lazy" fetchpriority="low" decoding="async"></div><div class="nm" data-i18n="随喜功德">随喜功德</div><div class="ds" data-i18n="点灯供神 · 功德榜祈福">点灯供神 · 功德榜祈福</div></div>
+    <div class="tj soon" data-tool="yangyear" onclick="(function(){var L=(typeof xtGetLang=='function')?xtGetLang():'zh';var m=(typeof xtT=='function')?xtT('t_soon'):'快將推出';var o={title:(typeof xtT=='function')?xtT('t_yangyear'):'羊年运势',okText:(L==='en'?'OK':'知道了')};if(window.Dlg&&Dlg.alert){Dlg.alert(m,o);}else{alert(m);}})()"><div class="soon-tag" data-i18n="t_soon_tag">即将推出</div><div class="ic"><img src="tool-icons/yangyear-160.png" alt="yangyear" width="74" height="74" loading="lazy" fetchpriority="low" decoding="async"></div><div class="nm" data-i18n="t_yangyear">羊年运势</div><div class="ds" data-i18n="t_yangyear_d">羊年个人详细运程</div></div>
   </div>
 </div>
 
